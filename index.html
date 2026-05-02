@@ -1,0 +1,561 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head><script>(function(){
+  function makeStore(){
+    var data = {};
+    var api = {
+      getItem: function(k){ return Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null; },
+      setItem: function(k, v){ data[k] = String(v); },
+      removeItem: function(k){ delete data[k]; },
+      clear: function(){ data = {}; },
+      key: function(i){ return Object.keys(data)[i] || null; }
+    };
+    Object.defineProperty(api, 'length', { get: function(){ return Object.keys(data).length; } });
+    return api;
+  }
+  function tryShim(name){
+    var works = false;
+    try { works = !!window[name] && typeof window[name].getItem === 'function'; void window[name].length; }
+    catch (_) { works = false; }
+    if (works) return;
+    try { Object.defineProperty(window, name, { configurable: true, value: makeStore() }); }
+    catch (_) { try { window[name] = makeStore(); } catch (__) {} }
+  }
+  tryShim('localStorage');
+  tryShim('sessionStorage');
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MOR Wealth Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500;1,600&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --forest:     #1B4332;
+      --forest-mid: #2D6A4F;
+      --sage:       #52796F;
+      --brass:      #B5892A;
+      --brass-lt:   #D4A84B;
+      --cream:      #F5F1EB;
+      --cream-warm: #EDE8DF;
+      --dark:       #1C1C1C;
+      --ink:        #2A2A2A;
+      --muted:      #6A6A64;
+      --border:     #DDD8CF;
+
+      --font-display: 'Cormorant Garamond', 'Georgia', serif;
+      --font-body:    'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+      --radius:  4px;
+      --nav-h:   72px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-body);
+      background: var(--cream);
+      color: var(--dark);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    img { display: block; max-width: 100%; }
+    a { text-decoration: none; color: inherit; }
+
+    /* ── NAV ── */
+    #nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      background: var(--forest);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 52px;
+      z-index: 1000;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      transition: box-shadow 0.3s;
+    }
+    #nav.scrolled { box-shadow: 0 2px 24px rgba(0,0,0,0.22); }
+    .nav-logo { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+    .nav-mark { display: flex; flex-direction: column; gap: 3px; }
+    .nav-mark-bar { border-radius: 1px; }
+    .nav-wordmark { font-family: var(--font-display); font-size: 22px; font-weight: 400; letter-spacing: 0.16em; color: var(--cream); line-height: 1; }
+    .nav-sub { font-family: var(--font-body); font-size: 8px; letter-spacing: 0.28em; text-transform: uppercase; color: rgba(245,241,235,0.45); line-height: 1; margin-top: 3px; }
+    .nav-links { display: flex; align-items: center; gap: 4px; list-style: none; }
+    .nav-links > li { position: relative; }
+    .nav-links a { font-family: var(--font-body); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(245,241,235,0.65); padding: 8px 14px; border-radius: var(--radius); transition: color 0.2s, background 0.2s; display: flex; align-items: center; gap: 5px; }
+    .nav-links a:hover { color: var(--cream); background: rgba(255,255,255,0.06); }
+    .nav-dropdown-toggle::after { content: ''; display: inline-block; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform 0.2s; opacity: 0.6; }
+    .nav-links li:hover .nav-dropdown-toggle::after { transform: rotate(225deg) translateY(-2px); }
+    .nav-dropdown { display: none; position: absolute; top: calc(100% + 8px); left: 0; background: var(--forest-mid); border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius); min-width: 180px; padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
+    .nav-links li:hover .nav-dropdown,
+    .nav-links li:focus-within .nav-dropdown { display: flex; flex-direction: column; }
+    .nav-dropdown a { font-size: 11px; letter-spacing: 0.08em; color: rgba(245,241,235,0.7); padding: 9px 14px; border-radius: 2px; white-space: nowrap; display: block; }
+    .nav-dropdown a:hover { color: var(--cream); background: rgba(255,255,255,0.08); }
+    .nav-separator { width: 1px; height: 20px; background: rgba(255,255,255,0.12); margin: 0 8px; flex-shrink: 0; }
+    .nav-blog { font-family: var(--font-display) !important; font-size: 15px !important; font-style: italic !important; font-weight: 400 !important; letter-spacing: 0.04em !important; text-transform: none !important; color: var(--brass) !important; padding: 8px 18px !important; border-radius: var(--radius) !important; border: 1px solid rgba(181,137,42,0.45) !important; transition: color 0.2s, background 0.2s, border-color 0.2s !important; }
+    .nav-blog:hover { color: var(--brass-lt) !important; background: rgba(181,137,42,0.08) !important; border-color: var(--brass) !important; }
+
+    /* ── HERO ── */
+    #hero { min-height: 75vh; padding-top: var(--nav-h); display: flex; }
+    .hero-left { flex: 0 0 58%; background: var(--forest); display: flex; flex-direction: column; justify-content: center; padding: 72px 72px 72px 52px; position: relative; overflow: hidden; }
+    .hero-left::before { content: 'MOR'; position: absolute; bottom: -40px; right: -24px; font-family: var(--font-display); font-size: 280px; font-weight: 300; letter-spacing: -0.04em; color: rgba(245,241,235,0.04); line-height: 1; pointer-events: none; user-select: none; }
+    .hero-eyebrow { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+    .hero-eyebrow-text { font-family: var(--font-body); font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--brass); }
+    .hero-eyebrow-dot { width: 3px; height: 3px; border-radius: 50%; background: rgba(181,137,42,0.45); flex-shrink: 0; }
+    .hero-headline { font-family: var(--font-display); font-size: clamp(40px, 5vw, 68px); font-weight: 300; line-height: 1.06; letter-spacing: -0.01em; color: var(--cream); margin-bottom: 22px; }
+    .hero-headline em { font-style: italic; color: var(--brass); font-weight: 300; }
+    .hero-rule { width: 40px; height: 1px; background: var(--brass); opacity: 0.5; margin-bottom: 22px; }
+    .hero-body { font-size: 14px; line-height: 1.75; color: rgba(245,241,235,0.6); max-width: 460px; margin-bottom: 36px; }
+    .hero-actions { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .btn-primary { display: inline-flex; align-items: center; gap: 10px; background: var(--brass); color: var(--forest); font-family: var(--font-body); font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; padding: 14px 28px; border-radius: var(--radius); border: none; cursor: pointer; transition: background 0.2s; }
+    .btn-primary:hover { background: var(--brass-lt); }
+    .btn-ghost { display: inline-flex; align-items: center; gap: 8px; color: rgba(245,241,235,0.65); font-family: var(--font-body); font-size: 11px; font-weight: 400; letter-spacing: 0.12em; text-transform: uppercase; padding: 14px 0; border-bottom: 1px solid rgba(245,241,235,0.2); transition: color 0.2s, border-color 0.2s; }
+    .btn-ghost:hover { color: var(--cream); border-color: rgba(245,241,235,0.5); }
+    .hero-right { flex: 1; position: relative; overflow: hidden; background: #0E2A1F; }
+    .hero-photo-placeholder { position: absolute; inset: 0; background: linear-gradient(160deg, #1B4332 0%, #0E2A1F 40%, #091A13 100%); display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; padding: 36px 44px; }
+    .hero-photo-placeholder::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(181,137,42,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(181,137,42,0.04) 1px, transparent 1px); background-size: 40px 40px; pointer-events: none; }
+    .hero-plant-svg { position: absolute; top: 0; left: 0; right: 0; bottom: 0; opacity: 0.12; }
+    .hero-caption { position: relative; z-index: 2; text-align: right; }
+    .hero-caption-quote { font-family: var(--font-display); font-size: clamp(16px, 1.6vw, 20px); font-style: italic; font-weight: 300; color: rgba(245,241,235,0.7); line-height: 1.55; max-width: 300px; margin-left: auto; margin-bottom: 12px; }
+    .hero-caption-attr { font-family: var(--font-body); font-size: 9px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--brass); }
+
+    /* ── METRICS ── */
+    #metrics { background: var(--cream-warm); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .metrics-inner { display: grid; grid-template-columns: repeat(4, 1fr); }
+    .metric-cell { padding: 52px 44px; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+    .metric-cell:last-child { border-right: none; }
+    .metric-eyebrow { font-family: var(--font-body); font-size: 9px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--sage); }
+    .metric-value { font-family: var(--font-display); font-size: clamp(40px, 4vw, 60px); font-weight: 300; line-height: 1; color: var(--forest); letter-spacing: -0.02em; }
+    .metric-value sup { font-size: 0.45em; vertical-align: super; letter-spacing: 0; }
+    .metric-label { font-family: var(--font-body); font-size: 12px; color: var(--muted); line-height: 1.5; max-width: 160px; }
+
+    /* ── PHILOSOPHY ── */
+    #philosophy { background: var(--forest); padding: 120px 52px; position: relative; overflow: hidden; }
+    #philosophy::before { content: ''; position: absolute; top: 0; right: 0; width: 50%; height: 100%; background: linear-gradient(135deg, transparent 60%, rgba(181,137,42,0.04)); pointer-events: none; }
+    .phil-inner { max-width: 1200px; margin: 0 auto; }
+    .phil-top { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; margin-bottom: 80px; align-items: start; }
+    .phil-kicker { font-family: var(--font-body); font-size: 9px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--brass); margin-bottom: 20px; }
+    .phil-headline { font-family: var(--font-display); font-size: clamp(36px, 4vw, 56px); font-weight: 300; line-height: 1.1; color: var(--cream); letter-spacing: -0.01em; }
+    .phil-headline em { font-style: italic; color: rgba(245,241,235,0.55); }
+    .phil-body { font-size: 15px; line-height: 1.85; color: rgba(245,241,235,0.55); margin-bottom: 32px; }
+    .phil-link { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-body); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--brass); border-bottom: 1px solid rgba(181,137,42,0.35); padding-bottom: 2px; transition: border-color 0.2s; }
+    .phil-link:hover { border-color: var(--brass); }
+    .phil-triad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.06); }
+    .triad-card { background: rgba(255,255,255,0.03); padding: 36px 32px; display: flex; flex-direction: column; gap: 12px; transition: background 0.25s; }
+    .triad-card:hover { background: rgba(255,255,255,0.06); }
+    .triad-num { font-family: var(--font-display); font-size: 48px; font-weight: 300; color: rgba(181,137,42,0.3); line-height: 1; }
+    .triad-title { font-family: var(--font-display); font-size: 26px; font-weight: 400; color: var(--cream); line-height: 1.15; }
+    .triad-role { font-family: var(--font-body); font-size: 9px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--brass); }
+    .triad-desc { font-family: var(--font-body); font-size: 13px; line-height: 1.75; color: rgba(245,241,235,0.5); }
+
+    /* ── TESTIMONIALS ── */
+    #testimonials { background: var(--cream); padding: 120px 52px; }
+    .testimonials-inner { max-width: 1200px; margin: 0 auto; }
+    .section-kicker { font-family: var(--font-body); font-size: 9px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--sage); margin-bottom: 12px; }
+    .section-headline { font-family: var(--font-display); font-size: clamp(32px, 3.5vw, 48px); font-weight: 300; color: var(--forest); line-height: 1.1; letter-spacing: -0.01em; margin-bottom: 64px; }
+    .section-headline em { font-style: italic; }
+    .testimonials-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: var(--border); }
+    .testimonial-card { background: var(--cream); padding: 44px 36px; display: flex; flex-direction: column; gap: 24px; }
+    .testimonial-mark { font-family: var(--font-display); font-size: 56px; font-weight: 300; color: var(--brass); line-height: 0.8; opacity: 0.45; }
+    .testimonial-quote { font-family: var(--font-display); font-size: 19px; font-style: italic; font-weight: 400; color: var(--dark); line-height: 1.65; flex: 1; }
+    .testimonial-rule { width: 28px; height: 1px; background: var(--brass); opacity: 0.5; }
+    .testimonial-attr { display: flex; flex-direction: column; gap: 3px; }
+    .testimonial-name { font-family: var(--font-body); font-size: 12px; font-weight: 500; color: var(--dark); letter-spacing: 0.04em; }
+    .testimonial-role { font-family: var(--font-body); font-size: 10px; color: var(--muted); letter-spacing: 0.08em; }
+
+    /* ── SERVICES ── */
+    #services { background: var(--cream-warm); padding: 120px 52px; border-top: 1px solid var(--border); }
+    .services-inner { max-width: 1200px; margin: 0 auto; }
+    .services-layout { display: grid; grid-template-columns: 1fr 2fr; gap: 80px; align-items: start; }
+    .services-copy { position: sticky; top: calc(var(--nav-h) + 40px); }
+    .services-copy p { font-size: 14px; line-height: 1.8; color: var(--muted); margin-bottom: 32px; }
+    .services-list { display: flex; flex-direction: column; gap: 2px; }
+    .service-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 20px; padding: 28px 32px; background: var(--cream); border: 1px solid var(--border); cursor: pointer; transition: border-color 0.25s, background 0.25s; text-decoration: none; color: inherit; }
+    .service-row:hover { border-color: var(--forest); background: white; }
+    .service-num { font-family: var(--font-display); font-size: 13px; font-weight: 400; color: var(--brass); width: 24px; flex-shrink: 0; }
+    .service-info { display: flex; flex-direction: column; gap: 4px; }
+    .service-name { font-family: var(--font-display); font-size: 22px; font-weight: 400; color: var(--forest); line-height: 1.15; }
+    .service-desc { font-family: var(--font-body); font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .service-arrow { font-size: 14px; color: var(--border); transition: color 0.2s, transform 0.2s; }
+    .service-row:hover .service-arrow { color: var(--forest); transform: translateX(3px); }
+
+    /* ── CTA ── */
+    #cta { background: var(--forest); padding: 120px 52px; text-align: center; position: relative; overflow: hidden; }
+    #cta::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(181,137,42,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(181,137,42,0.03) 1px, transparent 1px); background-size: 60px 60px; }
+    .cta-inner { position: relative; z-index: 2; max-width: 680px; margin: 0 auto; }
+    .cta-kicker { font-family: var(--font-body); font-size: 9px; letter-spacing: 0.32em; text-transform: uppercase; color: var(--brass); margin-bottom: 24px; }
+    .cta-headline { font-family: var(--font-display); font-size: clamp(36px, 4vw, 56px); font-weight: 300; line-height: 1.1; color: var(--cream); letter-spacing: -0.01em; margin-bottom: 20px; }
+    .cta-headline em { font-style: italic; color: rgba(245,241,235,0.5); }
+    .cta-body { font-size: 15px; line-height: 1.8; color: rgba(245,241,235,0.5); margin-bottom: 48px; }
+    .cta-actions { display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; }
+
+    /* ── NEWSLETTER ── */
+    #newsletter { background: var(--cream-warm); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 80px 52px; }
+    .newsletter-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+    .newsletter-kicker { font-family: var(--font-body); font-size: 9px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--sage); margin-bottom: 12px; }
+    .newsletter-headline { font-family: var(--font-display); font-size: clamp(28px, 3vw, 40px); font-weight: 300; color: var(--forest); line-height: 1.15; letter-spacing: -0.01em; margin-bottom: 12px; }
+    .newsletter-headline em { font-style: italic; }
+    .newsletter-desc { font-family: var(--font-body); font-size: 13px; line-height: 1.8; color: var(--muted); }
+    .newsletter-form { display: flex; flex-direction: column; gap: 12px; }
+    .newsletter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .newsletter-field { display: flex; flex-direction: column; gap: 6px; }
+    .newsletter-label { font-family: var(--font-body); font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--sage); }
+    .newsletter-input { font-family: var(--font-body); font-size: 14px; color: var(--dark); background: var(--cream); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; outline: none; transition: border-color 0.2s, box-shadow 0.2s; width: 100%; }
+    .newsletter-input::placeholder { color: var(--muted); opacity: 0.6; }
+    .newsletter-input:focus { border-color: var(--sage); box-shadow: 0 0 0 3px rgba(82,121,111,0.1); }
+    .newsletter-submit { display: inline-flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--forest); color: var(--cream); font-family: var(--font-body); font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; padding: 14px 24px; border-radius: var(--radius); border: none; cursor: pointer; transition: background 0.2s; width: 100%; }
+    .newsletter-submit:hover { background: var(--forest-mid); }
+    .newsletter-disclaimer { font-family: var(--font-body); font-size: 10px; color: var(--muted); line-height: 1.6; opacity: 0.7; }
+
+    /* ── FOOTER ── */
+    #footer { background: #0E2A1F; border-top: 1px solid rgba(181,137,42,0.1); padding: 64px 52px 40px; }
+    .footer-main { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 56px; padding-bottom: 56px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .footer-brand-name { font-family: var(--font-display); font-size: 28px; font-weight: 400; letter-spacing: 0.1em; color: var(--cream); margin-bottom: 8px; }
+    .footer-brand-sub { font-family: var(--font-body); font-size: 9px; letter-spacing: 0.28em; text-transform: uppercase; color: rgba(245,241,235,0.3); margin-bottom: 20px; }
+    .footer-brand-desc { font-family: var(--font-body); font-size: 13px; line-height: 1.75; color: rgba(245,241,235,0.4); max-width: 280px; margin-bottom: 24px; }
+    .footer-contact-detail { font-family: var(--font-body); font-size: 12px; color: rgba(245,241,235,0.4); line-height: 2; }
+    .footer-col-label { font-family: var(--font-body); font-size: 9px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--brass); margin-bottom: 20px; }
+    .footer-col-links { list-style: none; display: flex; flex-direction: column; gap: 11px; }
+    .footer-col-links a { font-family: var(--font-body); font-size: 13px; color: rgba(245,241,235,0.4); transition: color 0.2s; }
+    .footer-col-links a:hover { color: rgba(245,241,235,0.8); }
+    .footer-bottom { display: flex; align-items: center; justify-content: space-between; }
+    .footer-legal { font-family: var(--font-body); font-size: 11px; color: rgba(245,241,235,0.2); line-height: 1.7; }
+
+    /* ── FADE UP ── */
+    .fade-up { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <nav id="nav">
+    <a href="#" class="nav-logo" aria-label="MOR Wealth Management home">
+      <div class="nav-mark">
+        <div class="nav-mark-bar" style="width:20px;height:4px;background:var(--brass);"></div>
+        <div class="nav-mark-bar" style="width:30px;height:4px;background:var(--cream);opacity:0.6;"></div>
+        <div class="nav-mark-bar" style="width:40px;height:4px;background:var(--sage);opacity:0.5;"></div>
+      </div>
+      <div>
+        <div class="nav-wordmark">MOR</div>
+        <div class="nav-sub">Wealth Management</div>
+      </div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#">Our Family</a></li>
+      <li><a href="#">Our Services</a></li>
+      <li>
+        <a href="#" class="nav-dropdown-toggle" aria-haspopup="true">Our Philosophy</a>
+        <div class="nav-dropdown" role="menu">
+          <a href="#" role="menuitem">Mission Statement</a>
+          <a href="#" role="menuitem">Philanthropy</a>
+          <a href="#" role="menuitem">B Corp</a>
+        </div>
+      </li>
+      <li><div class="nav-separator" aria-hidden="true"></div></li>
+      <li><a href="#" class="nav-blog">The Steward</a></li>
+    </ul>
+  </nav>
+
+  <section id="hero">
+    <div class="hero-left">
+      <div class="hero-eyebrow">
+        <span class="hero-eyebrow-text">Independent</span>
+        <div class="hero-eyebrow-dot"></div>
+        <span class="hero-eyebrow-text">Philadelphia</span>
+      </div>
+      <h1 class="hero-headline">Wealth That Serves<br><em>Something Greater.</em></h1>
+      <div class="hero-rule"></div>
+      <p class="hero-body">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip.</p>
+      <div class="hero-actions">
+        <a href="#" class="btn-primary">Schedule a Conversation</a>
+        <a href="#" class="btn-ghost">Our Philosophy &nbsp;→</a>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-photo-placeholder">
+        <svg class="hero-plant-svg" viewBox="0 0 500 700" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="250" cy="350" r="200" stroke="#B5892A" stroke-width="1" stroke-dasharray="4 8"/>
+          <circle cx="250" cy="350" r="140" stroke="#52796F" stroke-width="0.5"/>
+          <line x1="250" y1="150" x2="250" y2="550" stroke="#B5892A" stroke-width="0.5"/>
+          <line x1="50" y1="350" x2="450" y2="350" stroke="#B5892A" stroke-width="0.5"/>
+          <line x1="109" y1="209" x2="391" y2="491" stroke="#52796F" stroke-width="0.5" opacity="0.5"/>
+          <line x1="391" y1="209" x2="109" y2="491" stroke="#52796F" stroke-width="0.5" opacity="0.5"/>
+          <circle cx="250" cy="350" r="6" fill="#B5892A" opacity="0.4"/>
+          <circle cx="250" cy="150" r="3" fill="#B5892A" opacity="0.3"/>
+          <circle cx="250" cy="550" r="3" fill="#B5892A" opacity="0.3"/>
+          <circle cx="50" cy="350" r="3" fill="#B5892A" opacity="0.3"/>
+          <circle cx="450" cy="350" r="3" fill="#B5892A" opacity="0.3"/>
+        </svg>
+        <div class="hero-caption">
+          <p class="hero-caption-quote">"Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor."</p>
+          <div class="hero-caption-attr">— [Client Name], [Client Descriptor]</div>
+        </div>
+        <div style="position:absolute;top:28px;left:28px;font-family:var(--font-body);font-size:8px;letter-spacing:0.22em;text-transform:uppercase;color:rgba(245,241,235,0.2);border:1px dashed rgba(245,241,235,0.1);padding:6px 12px;border-radius:2px;">Photography Placeholder</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="metrics">
+    <div class="metrics-inner">
+      <div class="metric-cell fade-up">
+        <div class="metric-eyebrow">Years in Practice</div>
+        <div class="metric-value">—</div>
+        <div class="metric-label">Lorem ipsum dolor sit amet consectetur.</div>
+      </div>
+      <div class="metric-cell fade-up">
+        <div class="metric-eyebrow">Client Households</div>
+        <div class="metric-value">—<sup>+</sup></div>
+        <div class="metric-label">Lorem ipsum dolor sit amet consectetur.</div>
+      </div>
+      <div class="metric-cell fade-up">
+        <div class="metric-eyebrow">Volunteer Hours</div>
+        <div class="metric-value">1,200<sup>+</sup></div>
+        <div class="metric-label">Annual volunteer hours logged by our team.</div>
+      </div>
+      <div class="metric-cell fade-up">
+        <div class="metric-eyebrow">Assets Under Advisement</div>
+        <div class="metric-value">—</div>
+        <div class="metric-label">Lorem ipsum dolor sit amet consectetur.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="philosophy">
+    <div class="phil-inner">
+      <div class="phil-top">
+        <div>
+          <div class="phil-kicker">Our Philosophy</div>
+          <h2 class="phil-headline">People.<br>Planet.<br><em>Profit.</em></h2>
+        </div>
+        <div>
+          <p class="phil-body">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+          <p class="phil-body">Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+          <a href="#" class="phil-link">Read Our Full Philosophy &nbsp;→</a>
+        </div>
+      </div>
+      <div class="phil-triad">
+        <div class="triad-card fade-up">
+          <div class="triad-num">01</div>
+          <div class="triad-title">People</div>
+          <div class="triad-role">Community &amp; Stewardship</div>
+          <p class="triad-desc">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam quis nostrud.</p>
+        </div>
+        <div class="triad-card fade-up">
+          <div class="triad-num">02</div>
+          <div class="triad-title">Planet</div>
+          <div class="triad-role">Responsible Investing</div>
+          <p class="triad-desc">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam quis nostrud.</p>
+        </div>
+        <div class="triad-card fade-up">
+          <div class="triad-num">03</div>
+          <div class="triad-title">Profit</div>
+          <div class="triad-role">Long-Term Performance</div>
+          <p class="triad-desc">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam quis nostrud.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="testimonials">
+    <div class="testimonials-inner">
+      <div class="section-kicker">What Clients Say</div>
+      <h2 class="section-headline">Relationships built on<br><em>trust, time, and purpose.</em></h2>
+      <div class="testimonials-grid">
+        <div class="testimonial-card fade-up">
+          <div class="testimonial-mark">"</div>
+          <p class="testimonial-quote">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim ad minim veniam quis nostrud exercitation ullamco.</p>
+          <div class="testimonial-rule"></div>
+          <div class="testimonial-attr">
+            <div class="testimonial-name">[Client Name]</div>
+            <div class="testimonial-role">[Client Descriptor], Philadelphia</div>
+          </div>
+        </div>
+        <div class="testimonial-card fade-up" style="background:var(--cream-warm);">
+          <div class="testimonial-mark">"</div>
+          <p class="testimonial-quote">Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur excepteur sint occaecat cupidatat non proident sunt in culpa qui officia deserunt.</p>
+          <div class="testimonial-rule"></div>
+          <div class="testimonial-attr">
+            <div class="testimonial-name">[Client Name]</div>
+            <div class="testimonial-role">[Client Descriptor], Philadelphia</div>
+          </div>
+        </div>
+        <div class="testimonial-card fade-up">
+          <div class="testimonial-mark">"</div>
+          <p class="testimonial-quote">Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam, nisi ut aliquid ex ea commodi consequatur quis autem vel eum iure reprehenderit.</p>
+          <div class="testimonial-rule"></div>
+          <div class="testimonial-attr">
+            <div class="testimonial-name">[Client Name]</div>
+            <div class="testimonial-role">[Client Descriptor], Philadelphia</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="services">
+    <div class="services-inner">
+      <div class="services-layout">
+        <div class="services-copy">
+          <div class="section-kicker">Our Services</div>
+          <h2 class="section-headline" style="margin-bottom:24px;">Comprehensive<br><em>wealth management</em><br>for your whole life.</h2>
+          <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.</p>
+          <a href="#" class="phil-link" style="color:var(--sage);border-color:rgba(82,121,111,0.35);margin-top:8px;display:inline-flex;">View All Services &nbsp;→</a>
+        </div>
+        <div class="services-list">
+          <a href="#" class="service-row fade-up">
+            <div class="service-num">01</div>
+            <div class="service-info">
+              <div class="service-name">Wealth Planning</div>
+              <div class="service-desc">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.</div>
+            </div>
+            <div class="service-arrow">→</div>
+          </a>
+          <a href="#" class="service-row fade-up">
+            <div class="service-num">02</div>
+            <div class="service-info">
+              <div class="service-name">Investment Management</div>
+              <div class="service-desc">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.</div>
+            </div>
+            <div class="service-arrow">→</div>
+          </a>
+          <a href="#" class="service-row fade-up">
+            <div class="service-num">03</div>
+            <div class="service-info">
+              <div class="service-name">Family Office Services</div>
+              <div class="service-desc">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.</div>
+            </div>
+            <div class="service-arrow">→</div>
+          </a>
+          <a href="#" class="service-row fade-up">
+            <div class="service-num">04</div>
+            <div class="service-info">
+              <div class="service-name">Speaking Engagements</div>
+              <div class="service-desc">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.</div>
+            </div>
+            <div class="service-arrow">→</div>
+          </a>
+          <a href="#" class="service-row fade-up">
+            <div class="service-num">05</div>
+            <div class="service-info">
+              <div class="service-name">Community Outreach</div>
+              <div class="service-desc">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.</div>
+            </div>
+            <div class="service-arrow">→</div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cta">
+    <div class="cta-inner">
+      <div class="cta-kicker">Let's Begin</div>
+      <h2 class="cta-headline">Ready for wealth that<br><em>means something?</em></h2>
+      <p class="cta-body">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+      <div class="cta-actions">
+        <a href="#" class="btn-primary">Schedule a Conversation</a>
+        <a href="#" class="btn-ghost">Our Philosophy &nbsp;→</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="newsletter">
+    <div class="newsletter-inner">
+      <div class="newsletter-copy fade-up">
+        <div class="newsletter-kicker">The Steward</div>
+        <h2 class="newsletter-headline">Guided by principle.<br><em>Grounded in purpose.</em></h2>
+        <p class="newsletter-desc">Our newsletter for clients, families, and curious minds — perspectives on stewardship, markets, and living well.</p>
+      </div>
+      <form class="newsletter-form fade-up" onsubmit="return false;">
+        <div class="newsletter-row">
+          <div class="newsletter-field">
+            <label class="newsletter-label" for="nl-name">First &amp; Last Name</label>
+            <input class="newsletter-input" id="nl-name" type="text" name="name" placeholder="Jane Smith" autocomplete="name" required>
+          </div>
+          <div class="newsletter-field">
+            <label class="newsletter-label" for="nl-email">Email Address</label>
+            <input class="newsletter-input" id="nl-email" type="email" name="email" placeholder="jane@example.com" autocomplete="email" required>
+          </div>
+        </div>
+        <button class="newsletter-submit" type="submit">
+          Subscribe to The Steward
+          <span aria-hidden="true">→</span>
+        </button>
+        <p class="newsletter-disclaimer">We respect your privacy. No spam — only thoughtful content, a few times a year. Unsubscribe anytime.</p>
+      </form>
+    </div>
+  </section>
+
+  <footer id="footer">
+    <div class="footer-main">
+      <div>
+        <div class="footer-brand-name">MOR</div>
+        <div class="footer-brand-sub">Wealth Management</div>
+        <p class="footer-brand-desc">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+        <div class="footer-contact-detail">
+          [Address], Philadelphia, PA<br>
+          [Phone Number]<br>
+          [Email Address]
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-label">Navigate</div>
+        <ul class="footer-col-links">
+          <li><a href="#">Home</a></li>
+          <li><a href="#">Our Family</a></li>
+          <li><a href="#">Our Services</a></li>
+          <li><a href="#">Our Philosophy</a></li>
+          <li><a href="#newsletter">The Steward</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-label">Services</div>
+        <ul class="footer-col-links">
+          <li><a href="#">Wealth Planning</a></li>
+          <li><a href="#">Investment Management</a></li>
+          <li><a href="#">Family Office</a></li>
+          <li><a href="#">Speaking Engagements</a></li>
+          <li><a href="#">Community Outreach</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-label">Philosophy</div>
+        <ul class="footer-col-links">
+          <li><a href="#">Mission Statement</a></li>
+          <li><a href="#">Philanthropy</a></li>
+          <li><a href="#">B Corp</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-legal">
+        © [Year] MOR Wealth Management. All rights reserved.<br>
+        Investment advisory services offered through [RIA Name]. [Regulatory disclosure placeholder.]
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 20);
+    }, { passive: true });
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+  </script>
+
+</body>
+</html>
